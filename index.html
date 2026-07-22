@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីថតសំឡេង និងបម្លែងជាអក្សរស្វ័យប្រវត្តិ - Khmer Speech-to-Text</title>
+    <meta name="description" content="កម្មវិធីថតសំឡេង និងបម្លែងសំឡេងនិយាយទៅជាអក្សរស្វ័យប្រវត្តិជាភាសាខ្មែរ និងភាសាអង់គ្លេស">
+    
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA & Mobile App Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ថតសំឡេង">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>ថតសំឡេង & បម្លែងជាអក្សរ</h1>
+                    <span class="badge">Mobile App PWA</span>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- PWA Mobile Install Button -->
+                <button id="installAppBtn" class="btn btn-success btn-sm hidden" title="ដំឡើងកម្មវិធីលើទូរស័ព្ទ">
+                    <i class="fa-solid fa-mobile-screen-button"></i> ដំឡើងអេប (Install)
+                </button>
+
+                <!-- Language Selector -->
+                <div class="control-group">
+                    <label for="languageSelect"><i class="fa-solid fa-language"></i> ភាសា:</label>
+                    <select id="languageSelect" class="custom-select">
+                        <option value="km-KH" selected>🇰🇭 ភាសាខ្មែរ (Khmer)</option>
+                        <option value="en-US">🇺🇸 English (US)</option>
+                        <option value="en-GB">🇬🇧 English (UK)</option>
+                        <option value="fr-FR">🇫🇷 Français</option>
+                        <option value="zh-CN">🇨🇳 中文 (Chinese)</option>
+                        <option value="ja-JP">🇯🇵 日本語 (Japanese)</option>
+                    </select>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" class="btn-icon" title="ផ្លាស់ប្តូរ Theme">
+                    <i class="fa-solid fa-sun light-icon"></i>
+                    <i class="fa-solid fa-moon dark-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="main-content">
+            <!-- Left Panel: Recording Controls & Visualizer -->
+            <section class="panel recorder-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-circle-dot text-danger"></i> កន្លែងថតសំឡេង</h2>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span id="unlimitedBadge" class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.8rem; padding: 4px 10px;">
+                            <i class="fa-solid fa-infinity"></i> គ្មានដែនកំណត់ (Unlimited)
+                        </span>
+                        <span id="recordingStatus" class="status-pill idle">រួចរាល់ (Ready)</span>
+                    </div>
+                </div>
+
+                <!-- Timer & Recording Visualizer Card -->
+                <div class="visualizer-card">
+                    <div class="timer-display">
+                        <span id="timerMinutes">00</span>:<span id="timerSeconds">00</span>.<span id="timerMillis">00</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--color-success); margin-top: -6px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-weight: 500;">
+                        <i class="fa-solid fa-infinity"></i> ពេលវេលាថត៖ គ្មានដែនកំណត់ (Unlimited Recording Time)
+                    </div>
+
+                    <!-- Canvas Audio Waveform Visualizer -->
+                    <div class="canvas-wrapper">
+                        <canvas id="visualizerCanvas" width="600" height="140"></canvas>
+                        <div id="visualizerOverlay" class="canvas-overlay">
+                            <i class="fa-solid fa-microphone"></i>
+                            <p>ចុចប៊ូតុងខាងក្រោមដើម្បីចាប់ផ្តើមថត</p>
+                        </div>
+                    </div>
+
+                    <!-- Volume / Audio Level Meter -->
+                    <div class="volume-meter-wrapper">
+                        <span class="meter-label"><i class="fa-solid fa-volume-high"></i> កម្រិតសំឡេង:</span>
+                        <div class="meter-bar-bg">
+                            <div id="volumeMeterBar" class="meter-bar-fill"></div>
+                        </div>
+                        <span id="volumePercent" class="meter-value">0%</span>
+                    </div>
+                </div>
+
+                <!-- Main Recording Action Buttons -->
+                <div class="recorder-actions">
+                    <button id="startRecordBtn" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-microphone"></i>
+                        <span>ចាប់ផ្តើមថត (Start)</span>
+                    </button>
+                    
+                    <button id="pauseRecordBtn" class="btn btn-warning btn-lg" disabled>
+                        <i class="fa-solid fa-pause"></i>
+                        <span>ផ្អាក (Pause)</span>
+                    </button>
+                    
+                    <button id="stopRecordBtn" class="btn btn-danger btn-lg" disabled>
+                        <i class="fa-solid fa-square"></i>
+                        <span>បញ្ឈប់ (Stop)</span>
+                    </button>
+                </div>
+
+                <!-- Live Audio Playback Player -->
+                <div id="audioPlaybackCard" class="audio-playback-card hidden">
+                    <div class="playback-header">
+                        <h4><i class="fa-solid fa-file-audio"></i> សំឡេងដែលបានថតរួច</h4>
+                        <a id="downloadAudioBtn" class="btn btn-sm btn-outline" download="recording.webm">
+                            <i class="fa-solid fa-download"></i> ទាញយក Audio
+                        </a>
+                    </div>
+                    <audio id="audioPlayer" controls class="custom-audio-player"></audio>
+                </div>
+
+                <!-- Tips & Browser Compatibility Alert -->
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <div class="info-text">
+                        <h4>ចំណាំសម្រាប់ការប្រើប្រាស់៖</h4>
+                        <ul>
+                            <li>សូមអនុញ្ញាត (Allow) សិទ្ធិប្រើប្រាស់ Microphone ក្នុង Browser របស់អ្នក។</li>
+                            <li>សូមនិយាយឱ្យច្បាស់ និងស្ថិតក្នុងបរិយាកាសស្ងាត់ដើម្បីឱ្យការបម្លែងជាអក្សរកាន់តែប្រាកដស្ទាត់។</li>
+                            <li>ប្រព័ន្ធគាំទ្រល្អបំផុតលើ Google Chrome, Microsoft Edge, និង Safari។</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Transcription Text Editor -->
+            <section class="panel transcription-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-align-left"></i> អក្សរដែលបានបម្លែង (Transcription)</h2>
+                    <div class="editor-stats">
+                        <span class="stat-tag" style="color: var(--color-success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1);"><i class="fa-solid fa-infinity"></i> ចំនួនបន្ទាត់: គ្មានដែនកំណត់</span>
+                        <span class="stat-tag" style="color: var(--color-success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1);"><i class="fa-solid fa-infinity"></i> ចំនួនពាក្យ: គ្មានដែនកំណត់</span>
+                    </div>
+                </div>
+
+                <!-- Textarea Editor with Live Recognition Highlighting -->
+                <div class="textarea-wrapper">
+                    <textarea id="transcriptionTextarea" placeholder="អក្សរដែលបម្លែងចេញពីសំឡេងនិយាយរបស់អ្នកនឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ..." spellcheck="false"></textarea>
+                    
+                    <!-- Real-time speech listening indicator ripple -->
+                    <div id="listeningIndicator" class="listening-indicator hidden">
+                        <span class="ping-dot"></span>
+                        <span>កំពុងស្តាប់ និងបម្លែងសំឡេង... (Listening...)</span>
+                    </div>
+                </div>
+
+                <!-- Transcription Action Toolbar -->
+                <div class="transcription-toolbar">
+                    <div class="tool-group">
+                        <button id="toggleTimestampBtn" class="btn btn-secondary active" title="បិទ/បើក ត្រាពេលវេលាថត">
+                            <i class="fa-solid fa-clock"></i> ត្រាពេល (On)
+                        </button>
+                        <button id="copyTextBtn" class="btn btn-secondary" title="ចម្លងអក្សរ">
+                            <i class="fa-solid fa-copy"></i> ចម្លង (Copy)
+                        </button>
+                        <button id="speakTextBtn" class="btn btn-secondary" title="អានអក្សរនេះឡើងវិញ">
+                            <i class="fa-solid fa-volume-high"></i> អាន (TTS)
+                        </button>
+                        <button id="clearTextBtn" class="btn btn-outline-danger" title="លុបអក្សរទាំងអស់">
+                            <i class="fa-solid fa-trash-can"></i> លុប (Clear)
+                        </button>
+                    </div>
+
+                    <div class="tool-group">
+                        <button id="saveHistoryBtn" class="btn btn-success">
+                            <i class="fa-solid fa-floppy-disk"></i> រក្សាទុក (Save)
+                        </button>
+                        <div class="dropdown">
+                            <button id="exportDropdownBtn" class="btn btn-primary">
+                                <i class="fa-solid fa-file-export"></i> ទាញយកជា... <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div id="exportMenu" class="dropdown-menu hidden">
+                                <a href="#" id="exportTxtBtn"><i class="fa-solid fa-file-lines"></i> ឯកសារ Text (.txt)</a>
+                                <a href="#" id="exportJsonBtn"><i class="fa-solid fa-code"></i> ឯកសារ JSON (.json)</a>
+                                <a href="#" id="exportDocBtn"><i class="fa-solid fa-file-word"></i> ឯកសារ Word (.doc)</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saved History Drawer / Section -->
+                <div class="history-section">
+                    <div class="history-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> ប្រវត្តិនៃការថត (Saved History)</h3>
+                        <div class="history-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="historySearchInput" placeholder="ស្វែងរកប្រវត្តិ...">
+                        </div>
+                    </div>
+
+                    <div id="historyList" class="history-list">
+                        <!-- Dynamic items generated by JS -->
+                        <div class="empty-history">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>មិនទាន់មានប្រវត្តិថតនៅឡើយទេ</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>កម្មវិធីថតសំឡេង និងបម្លែងជាអក្សរស្វ័យប្រវត្តិ &copy; 2026 | បង្កើតឡើងដោយបច្ចេកវិទ្យា Web Speech API & HTML5 Audio</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- JavaScript Files -->
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
